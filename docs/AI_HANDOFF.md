@@ -1,5 +1,20 @@
 # Project Snapshot
 
+[CHECKPOINT #11 - COMPLETADO] - Un solo control de token para los endpoints con datos personales (2026-12-22)
+
+- functions/api/_lib/auth.ts: rejectWithoutSyncToken() concentra la verificación de ARGFOLIO_SYNC_TOKEN. La usan
+  functions/api/sync/_middleware.ts, functions/api/accounts.ts y functions/api/movements.ts (todos los métodos
+  salvo OPTIONS).
+- El cliente no cambia: requestJson() ya manda el token en todas las llamadas. Un dispositivo sin token sigue
+  guardando en su base local y avisa que falta configurarlo.
+- Los precios (/api/market, /api/cedears, /api/fci) siguen siendo públicos.
+- Endpoint nuevo con datos personales: llamar a rejectWithoutSyncToken() antes de tocar la base.
+
+Validación: tests/sync-endpoints-auth.test.ts (15 tests; fuera de src/ porque tsc no compila functions/), npm test, tsc -b,
+lint (151 warnings = línea base) y build.
+
+---
+
 [CHECKPOINT #10 - COMPLETADO] - Ver los datos desde el celular (vincular dispositivo) (2026-11-01)
 
 Problema: en el celular argfolio.pages.dev aparecía vacío. Cada dispositivo necesita el token de sync
@@ -81,8 +96,7 @@ Pendiente (sugerido, en orden):
 2. Worker con Cron Trigger para la foto diaria en el servidor (Opción A de la propuesta).
 3. Comprar USDT con pesos desde "Cargar": hoy debita US$ fiat de la cuenta (igual que el asistente clásico)
    y la app infiere un saldo inicial. Conviene preguntar "¿con qué pagaste?".
-4. /api/movements y /api/accounts no pasan por el middleware del token (solo ARGFOLIO_SYNC_WRITE_ENABLED):
-   revisar si el sitio está detrás de Cloudflare Access.
+4. (Hecho en el #11) Mismo control de token en todos los endpoints con datos personales.
 5. Del #8 siguen: nombre del usuario para el saludo y precios de cripto fuera de COINGECKO_MAP.
 
 Validación: npm test (35 archivos, 257 tests), npx tsc --noEmit (0), npm run build (OK, warnings de siempre),

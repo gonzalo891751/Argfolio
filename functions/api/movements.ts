@@ -1,3 +1,4 @@
+import { rejectWithoutSyncToken } from './_lib/auth'
 import {
     corsHeaders,
     ensureSyncSchema,
@@ -72,6 +73,9 @@ export const onRequest: PagesFunction<SyncEnv> = async (context) => {
     if (method === 'OPTIONS') {
         return optionsResponse()
     }
+
+    const unauthorized = rejectWithoutSyncToken(context.request, context.env)
+    if (unauthorized) return unauthorized
 
     try {
         const db = getDatabase(context.env)
